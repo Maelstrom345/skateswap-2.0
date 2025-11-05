@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SkateSwap</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Updated navigation to include dynamic auth buttons -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h1>SkateSwap</h1>
+            </div>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="browse.html">Browse</a>
+                <a href="post.html">Sell</a>
+                <a href="about.html">About</a>
+                <!-- Updated to use consistent auth navigation structure -->
+                <div class="auth-buttons">
+                    <a href="login.html" class="btn-primary">Login</a>
+                    <a href="register.html" class="btn-secondary">Register</a>
+                </div>
+                <div class="user-menu" style="display: none;">
+                    <div class="user-info">
+                        <span class="username"></span>
+                        <div class="dropdown">
+                            <a href="dashboard.html">Dashboard</a>
+                            <a href="post.html">Post Item</a>
+                            <a href="#" onclick="window.authManager.logout()">Logout</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="dashboard">
+        <div class="container">
+            <!-- Made dashboard header dynamic based on logged in user -->
+            <div class="dashboard-header">
+                <h1 id="dashboard-welcome">Welcome back!</h1>
+                <p>Manage your listings and track your sales</p>
+            </div>
+
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <h3>Total Sales</h3>
+                    <div class="stat-number">$1,247</div>
+                    <div class="stat-change positive">+12% this month</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Active Listings</h3>
+                    <div class="stat-number">8</div>
+                    <div class="stat-change">2 sold this week</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Profile Views</h3>
+                    <div class="stat-number">342</div>
+                    <div class="stat-change positive">+8% this week</div>
+                </div>
+                <div class="stat-card">
+                    <h3>Rating</h3>
+                    <div class="stat-number">4.9★</div>
+                    <div class="stat-change">47 reviews</div>
+                </div>
+            </div>
+
+            <div class="dashboard-tabs">
+                <button class="tab-btn active" onclick="showTab('listings')">My Listings</button>
+                <button class="tab-btn" onclick="showTab('purchases')">Purchases</button>
+                <button class="tab-btn" onclick="showTab('messages')">Messages</button>
+                <button class="tab-btn" onclick="showTab('profile')">Profile</button>
+            </div>
+
+            <div id="listings" class="tab-content active">
+                <div class="section-header">
+                    <h2>My Listings</h2>
+                    <a href="post.html" class="btn btn-primary">+ New Listing</a>
+                </div>
+                
+                <div class="listings-table">
+                    <div class="listing-row header">
+                        <div>Item</div>
+                        <div>Price</div>
+                        <div>Status</div>
+                        <div>Views</div>
+                        <div>Actions</div>
+                    </div>
+                    
+                    <div class="listing-row">
+                        <div class="listing-item">
+                            <img src="/element-skateboard-complete-deck-wheels-trucks.jpg" alt="Element Complete">
+                            <div>
+                                <h4>Element Complete Skateboard</h4>
+                                <p>Posted 2 days ago</p>
+                            </div>
+                        </div>
+                        <div class="listing-price">$89.99</div>
+                        <div class="listing-status active">Active</div>
+                        <div class="listing-views">127</div>
+                        <div class="listing-actions">
+                            <button class="btn btn-sm">Edit</button>
+                            <button class="btn btn-sm btn-outline">Delete</button>
+                        </div>
+                    </div>
+
+                    <div class="listing-row">
+                        <div class="listing-item">
+                            <img src="/vans-old-skool-black-white-skateboard-shoes.jpg" alt="Vans Shoes">
+                            <div>
+                                <h4>Vans Old Skool Size 10</h4>
+                                <p>Posted 1 week ago</p>
+                            </div>
+                        </div>
+                        <div class="listing-price">$55.00</div>
+                        <div class="listing-status sold">Sold</div>
+                        <div class="listing-views">89</div>
+                        <div class="listing-actions">
+                            <button class="btn btn-sm" disabled>Sold</button>
+                        </div>
+                    </div>
+
+                    <div class="listing-row">
+                        <div class="listing-item">
+                            <img src="/independent-skateboard-trucks-silver-metal.jpg" alt="Independent Trucks">
+                            <div>
+                                <h4>Independent Stage 11 Trucks</h4>
+                                <p>Posted 3 days ago</p>
+                            </div>
+                        </div>
+                        <div class="listing-price">$35.00</div>
+                        <div class="listing-status active">Active</div>
+                        <div class="listing-views">64</div>
+                        <div class="listing-actions">
+                            <button class="btn btn-sm">Edit</button>
+                            <button class="btn btn-sm btn-outline">Delete</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="purchases" class="tab-content">
+                <h2>Purchase History</h2>
+                <div class="purchase-list">
+                    <div class="purchase-item">
+                        <img src="/spitfire-skateboard-wheels-red-formula-four.jpg" alt="Spitfire Wheels">
+                        <div class="purchase-details">
+                            <h4>Spitfire Formula Four Wheels</h4>
+                            <p>Purchased from WheelDealer</p>
+                            <p class="purchase-date">March 15, 2024</p>
+                        </div>
+                        <div class="purchase-price">$42.00</div>
+                        <div class="purchase-status">Delivered</div>
+                    </div>
+                    
+                    <div class="purchase-item">
+                        <img src="/pro-tec-skateboard-helmet-black-protection.jpg" alt="Pro-Tec Helmet">
+                        <div class="purchase-details">
+                            <h4>Pro-Tec Classic Helmet</h4>
+                            <p>Purchased from SafetyFirst</p>
+                            <p class="purchase-date">March 10, 2024</p>
+                        </div>
+                        <div class="purchase-price">$38.00</div>
+                        <div class="purchase-status">Delivered</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="messages" class="tab-content">
+                <h2>Messages</h2>
+                <div class="message-list">
+                    <div class="message-item unread">
+                        <div class="message-avatar">TB</div>
+                        <div class="message-content">
+                            <h4>TrickBoarder</h4>
+                            <p>Hey, is the Element board still available?</p>
+                            <span class="message-time">2 hours ago</span>
+                        </div>
+                    </div>
+                    
+                    <div class="message-item">
+                        <div class="message-avatar">SG</div>
+                        <div class="message-content">
+                            <h4>SkateGuru</h4>
+                            <p>Thanks for the quick shipping on the trucks!</p>
+                            <span class="message-time">1 day ago</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="profile" class="tab-content">
+                <h2>Profile Settings</h2>
+                <div class="profile-form">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" value="SkaterKid23" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" value="skaterkid23@email.com">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Location</label>
+                        <input type="text" value="Los Angeles, CA">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Bio</label>
+                        <textarea rows="4">Passionate skater since 2015. Love trading gear and helping other skaters find quality equipment!</textarea>
+                    </div>
+                    
+                    <button class="btn btn-primary">Update Profile</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>SkateSwap</h3>
+                    <p>The premier marketplace for skateboard gear trading.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul>
+                        <li><a href="browse.html">Browse Gear</a></li>
+                        <li><a href="post.html">Sell Your Gear</a></li>
+                        <li><a href="about.html">About Us</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Support</h4>
+                    <ul>
+                        <li><a href="#">Help Center</a></li>
+                        <li><a href="#">Contact Us</a></li>
+                        <li><a href="#">Safety Tips</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 SkateSwap. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Added authentication JavaScript integration and dashboard protection -->
+    <script src="js/data-manager.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/listings.js"></script>
+    <script>
+        // Updated to use global authManager instance and proper auth methods
+        document.addEventListener('DOMContentLoaded', function() {
+            // Require authentication for dashboard access
+            if (!window.authManager.requireAuth()) {
+                return; // User will be redirected to login
+            }
+            
+            // Update UI with user info
+            window.authManager.updateAuthUI();
+            
+            // Update dashboard with user's actual data
+            const currentUser = window.authManager.getCurrentUser();
+            if (currentUser) {
+                document.getElementById('dashboard-welcome').textContent = `Welcome back, ${currentUser.username}!`;
+            }
+            
+            // Initialize listings manager for dashboard
+            window.listingsManager.loadUserListings();
+        });
+
+        function showTab(tabName) {
+            // Hide all tab contents
+            const tabContents = document.querySelectorAll('.tab-content');
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // Remove active class from all tab buttons
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            tabBtns.forEach(btn => btn.classList.remove('active'));
+            
+            // Show selected tab content
+            document.getElementById(tabName).classList.add('active');
+            
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+    </script>
+</body>
+</html>

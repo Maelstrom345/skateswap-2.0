@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sell Gear - SkateSwap</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <nav class="navbar"><h1>SkateSwap</h1></nav>
+
+  <section class="post-form">
+    <div class="container">
+      <h1>Post Your Listing</h1>
+      <form id="listing-form">
+        <input type="text" id="title" placeholder="Title" required />
+        <input type="text" id="category" placeholder="Category" required />
+        <input type="number" id="price" placeholder="Price" required />
+        <input type="text" id="condition" placeholder="Condition" required />
+        <textarea id="description" placeholder="Description" required></textarea>
+        <input type="text" id="location" placeholder="Location" required />
+        <button type="submit" class="btn-primary full-width">Publish</button>
+      </form>
+    </div>
+  </section>
+
+  <script src="js/auth.js"></script>
+  <script src="js/listings.js"></script>
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const form = document.getElementById("listing-form");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      // ✅ Check if user is logged in
+      const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+      if (!currentUser || !currentUser.id) {
+        alert("⚠️ Please log in to post a listing.");
+        window.location.href = "login.html";
+        return;
+      }
+
+      // ✅ Gather form data
+      const listing = {
+        title: document.getElementById("title").value.trim(),
+        category: document.getElementById("category").value.trim(),
+        price: parseFloat(document.getElementById("price").value),
+        condition: document.getElementById("condition").value.trim(),
+        description: document.getElementById("description").value.trim(),
+        location: document.getElementById("location").value.trim(),
+        sellerId: currentUser.id, // 👈 from logged-in user
+      };
+
+      // ✅ Validate required fields
+      if (
+        !listing.title ||
+        !listing.price ||
+        !listing.condition ||
+        !listing.description ||
+        !listing.location
+      ) {
+        alert("Please fill in all required fields.");
+        return;
+      }
+
+      try {
+        const response = await fetch("http://localhost:5000/api/listings", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(listing),
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          alert("✅ Listing posted successfully!");
+          window.location.href = "browse.html";
+        } else {
+          alert("❌ Failed to post listing: " + result.message);
+        }
+      } catch (err) {
+        console.error("❌ Error posting listing:", err);
+        alert("Server error while posting listing. Please try again later.");
+      }
+    });
+  });
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const user = JSON.parse(localStorage.getItem("user"));
+  const authButtons = document.querySelector(".auth-buttons");
+  const userMenu = document.querySelector(".user-menu");
+
+  if (user) {
+    // ✅ Hide login/register and show welcome message
+    authButtons.style.display = "none";
+    userMenu.style.display = "flex";
+    userMenu.innerHTML = `
+      <div class="user-dropdown">
+        <span class="username">👋 Welcome, ${user.username}</span>
+        <div class="dropdown-content">
+          <a href="post.html">Sell Gear</a>
+          <a href="browse.html">Browse</a>
+          <button onclick="logoutUser()">Logout</button>
+        </div>
+      </div>
+    `;
+  } else {
+    // Show login/register if not logged in
+    authButtons.style.display = "flex";
+    userMenu.style.display = "none";
+  }
+});
+
+function logoutUser() {
+  localStorage.removeItem("user");
+  localStorage.removeItem("token");
+  alert("You have been logged out.");
+  window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>

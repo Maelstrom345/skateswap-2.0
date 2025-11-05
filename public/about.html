@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About - SkateSwap</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="navbar"><h1>SkateSwap</h1></nav>
+
+  <section class="about">
+    <div class="container">
+      <h1>About SkateSwap</h1>
+      <p>SkateSwap is the global marketplace for skateboarders to buy, sell, and trade gear safely.</p>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container"><p>© 2025 SkateSwap</p></div>
+  </footer>
+
+  <script src="js/auth.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      window.auth.updateNav();
+    });
+  </script>
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  const user = JSON.parse(localStorage.getItem("user"));
+  const authButtons = document.querySelector(".auth-buttons");
+  const userMenu = document.querySelector(".user-menu");
+
+  if (user) {
+    // ✅ Hide login/register and show welcome message
+    authButtons.style.display = "none";
+    userMenu.style.display = "flex";
+    userMenu.innerHTML = `
+      <div class="user-dropdown">
+        <span class="username">👋 Welcome, ${user.username}</span>
+        <div class="dropdown-content">
+          <a href="post.html">Sell Gear</a>
+          <a href="browse.html">Browse</a>
+          <button onclick="logoutUser()">Logout</button>
+        </div>
+      </div>
+    `;
+  } else {
+    // Show login/register if not logged in
+    authButtons.style.display = "flex";
+    userMenu.style.display = "none";
+  }
+});
+
+function logoutUser() {
+  localStorage.removeItem("user");
+  localStorage.removeItem("token");
+  alert("You have been logged out.");
+  window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>

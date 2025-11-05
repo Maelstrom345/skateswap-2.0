@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Browse Gear - SkateSwap</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-brand"><h1>SkateSwap</h1></div>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="browse.html">Browse</a>
+        <a href="post.html">Sell</a>
+        <a href="about.html">About</a>
+        <div class="auth-buttons">
+          <a href="login.html" class="btn-primary">Login</a>
+          <a href="register.html" class="btn-secondary">Register</a>
+        </div>
+        <div class="user-menu" style="display: none;"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Browse Header -->
+ <section class="featured">
+  <div class="container">
+    <h2>All Listings</h2>
+    
+    <!-- Search input -->
+    <input type="text" id="search" placeholder="Search listings..." style="width:100%; padding:8px; margin-bottom:20px;"/>
+
+    <!-- Listings container -->
+    <div id="listings-container" class="listings-grid">
+      <p>Loading listings...</p>
+    </div>
+  </div>
+</section>
+
+        <select id="category-filter" class="filter-select" onchange="listingsManager.searchListings()">
+          <option value="">All Categories</option>
+          <option value="Complete Boards">Complete Boards</option>
+          <option value="Parts & Hardware">Parts & Hardware</option>
+          <option value="Shoes & Apparel">Shoes & Apparel</option>
+          <option value="Protection">Protection</option>
+        </select>
+        <select id="condition-filter" class="filter-select" onchange="listingsManager.searchListings()">
+          <option value="">All Conditions</option>
+          <option value="New">New</option>
+          <option value="Like New">Like New</option>
+          <option value="Good">Good</option>
+          <option value="Fair">Fair</option>
+        </select>
+        <div class="price-filters">
+          <input type="number" id="min-price" placeholder="Min $" onchange="listingsManager.searchListings()" />
+          <input type="number" id="max-price" placeholder="Max $" onchange="listingsManager.searchListings()" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Listings Grid -->
+  <section class="listings">
+    <div class="container">
+      <div class="listings-grid" id="listings-container"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container"><p>© 2025 SkateSwap</p></div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="js/auth.js"></script>
+  <script src="js/listings.js"></script>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const searchInput = document.getElementById("search");
+  const listingsContainer = document.getElementById("listings-container");
+
+  // Load listings (same as before)
+  const response = await fetch("http://localhost:5000/api/listings");
+  const data = await response.json();
+
+  let listingsArray = [];
+  if (Array.isArray(data)) {
+    listingsArray = data;
+  } else if (data && data.id) {
+    listingsArray = [data];
+  }
+
+  // Render listings
+  const renderListings = (listings) => {
+    listingsContainer.innerHTML = listings
+      .map(listing => `
+        <div class="listing-card" style="cursor:pointer;" onclick="window.location.href='item.html?id=${listing.id}'">
+          <img src="${listing.image_url || 'https://via.placeholder.com/400x300?text=No+Image'}" 
+               alt="${listing.title}" style="width:100%; height:auto;" />
+          <div class="listing-info">
+            <h3>${listing.title}</h3>
+            <p><strong>Category:</strong> ${listing.category || 'Unknown'}</p>
+            <p><strong>Price:</strong> $${parseFloat(listing.price).toFixed(2)}</p>
+            <p><strong>Condition:</strong> ${listing.item_condition || 'N/A'}</p>
+            <p><strong>Location:</strong> ${listing.location || 'Unknown'}</p>
+          </div>
+        </div>
+      `).join("");
+  };
+
+  renderListings(listingsArray); // initial render
+
+  // ✅ Search functionality
+  searchInput.addEventListener("keyup", (event) => {
+    const query = event.target.value.toLowerCase();
+    const filtered = listingsArray.filter(listing =>
+      listing.title.toLowerCase().includes(query) ||
+      (listing.category && listing.category.toLowerCase().includes(query)) ||
+      (listing.location && listing.location.toLowerCase().includes(query))
+    );
+    renderListings(filtered);
+  });
+});
+</script>
+
+
+  <script>
+document.addEventListener("DOMContentLoaded", () => {
+  const user = JSON.parse(localStorage.getItem("user"));
+  const authButtons = document.querySelector(".auth-buttons");
+  const userMenu = document.querySelector(".user-menu");
+
+  if (user) {
+    // ✅ Hide login/register and show welcome message
+    authButtons.style.display = "none";
+    userMenu.style.display = "flex";
+    userMenu.innerHTML = `
+      <div class="user-dropdown">
+        <span class="username">👋 Welcome, ${user.username}</span>
+        <div class="dropdown-content">
+          <a href="post.html">Sell Gear</a>
+          <a href="browse.html">Browse</a>
+          <button onclick="logoutUser()">Logout</button>
+        </div>
+      </div>
+    `;
+  } else {
+    // Show login/register if not logged in
+    authButtons.style.display = "flex";
+    userMenu.style.display = "none";
+  }
+});
+
+function logoutUser() {
+  localStorage.removeItem("user");
+  localStorage.removeItem("token");
+  alert("You have been logged out.");
+  window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>

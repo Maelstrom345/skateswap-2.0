@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkateSwap - Buy, Sell & Trade Skateboard Gear</title>
+
+  <!-- ✅ Correct path for CSS -->
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-brand">
+        <h1>SkateSwap</h1>
+      </div>
+      <div class="nav-links">
+        <a href="/index.html">Home</a>
+        <a href="/browse.html">Browse</a>
+        <a href="/post.html">Sell</a>
+        <a href="/about.html">About</a>
+        <div class="auth-buttons">
+          <a href="/login.html" class="btn-primary">Login</a>
+          <a href="/register.html" class="btn-secondary">Register</a>
+        </div>
+        <div class="user-menu" style="display: none;"></div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>The Ultimate Skateboard Marketplace</h1>
+      <p>Buy, sell, and trade skateboard gear with the community. From complete setups to rare decks.</p>
+      <div class="hero-buttons">
+        <a href="/browse.html" class="btn-primary">Browse Gear</a>
+        <a href="/post.html" class="btn-secondary">Start Selling</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Categories -->
+  <section class="categories">
+    <div class="container">
+      <h2>Shop by Category</h2>
+      <div class="category-grid">
+        <div class="category-card">
+          <div class="category-icon">🛹</div>
+          <h3>Complete Boards</h3>
+          <p>Ready-to-ride setups</p>
+        </div>
+        <div class="category-card">
+          <div class="category-icon">⚙️</div>
+          <h3>Parts & Hardware</h3>
+          <p>Trucks, wheels, bearings</p>
+        </div>
+        <div class="category-card">
+          <div class="category-icon">👟</div>
+          <h3>Shoes & Apparel</h3>
+          <p>Skate shoes and clothing</p>
+        </div>
+        <div class="category-card">
+          <div class="category-icon">🛡️</div>
+          <h3>Protection</h3>
+          <p>Helmets and pads</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Featured Listings -->
+  <section class="featured">
+    <div class="container">
+      <h2>Featured Listings</h2>
+      <div id="featured-listings" class="listings-grid">
+        <p>Loading featured listings...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h3>SkateSwap</h3>
+          <p>The trusted marketplace for skateboard gear</p>
+        </div>
+        <div class="footer-section">
+          <h4>Quick Links</h4>
+          <a href="/browse.html">Browse</a>
+          <a href="/post.html">Sell</a>
+          <a href="/about.html">About</a>
+        </div>
+        <div class="footer-section">
+          <h4>Support</h4>
+          <a href="#">Help Center</a>
+          <a href="#">Contact</a>
+          <a href="#">Safety</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ✅ Correct script paths -->
+  <script src="/js/auth.js"></script>
+  <script src="/js/listings.js"></script>
+
+ <script>
+document.addEventListener("DOMContentLoaded", async function () {
+  try {
+    const response = await fetch("http://localhost:5000/api/listings");
+    const data = await response.json();
+
+    const container = document.getElementById("featured-listings");
+    container.innerHTML = ""; // clear loading
+
+    // Wrap single object in array if needed
+    let listingsArray = [];
+    if (data) {
+      if (Array.isArray(data)) {
+        listingsArray = data;
+      } else {
+        listingsArray = [data]; // wrap single listing
+      }
+    }
+
+    if (listingsArray.length > 0) {
+      const featuredListings = listingsArray.slice(0, 3);
+      container.innerHTML = featuredListings
+        .map(
+          (listing) => `
+            <div class="listing-card" onclick="window.location.href='item.html?id=${listing.id}'">
+              <img src="${listing.image_url || '/placeholder.jpg'}" alt="${listing.title}">
+              <div class="listing-info">
+                <h3>${listing.title}</h3>
+                <p class="price">$${parseFloat(listing.price).toFixed(2)}</p>
+                <p class="condition">${listing.item_condition || 'N/A'}</p>
+                <p class="location">${listing.location}</p>
+              </div>
+            </div>
+          `
+        )
+        .join("");
+    } else {
+      container.innerHTML = "<p>No listings found.</p>";
+      console.warn("No listings found.");
+    }
+  } catch (err) {
+    console.error("❌ Failed to load featured listings:", err);
+  }
+});
+
+</script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const user = JSON.parse(localStorage.getItem("user"));
+  const authButtons = document.querySelector(".auth-buttons");
+  const userMenu = document.querySelector(".user-menu");
+
+  if (user) {
+    // ✅ Hide login/register and show welcome message
+    authButtons.style.display = "none";
+    userMenu.style.display = "flex";
+    userMenu.innerHTML = `
+      <div class="user-dropdown">
+        <span class="username">👋 Welcome, ${user.username}</span>
+        <div class="dropdown-content">
+          <a href="post.html">Sell Gear</a>
+          <a href="browse.html">Browse</a>
+          <button onclick="logoutUser()">Logout</button>
+        </div>
+      </div>
+    `;
+  } else {
+    // Show login/register if not logged in
+    authButtons.style.display = "flex";
+    userMenu.style.display = "none";
+  }
+});
+
+function logoutUser() {
+  localStorage.removeItem("user");
+  localStorage.removeItem("token");
+  alert("You have been logged out.");
+  window.location.href = "index.html";
+}
+</script>
+
+</body>
+</html>

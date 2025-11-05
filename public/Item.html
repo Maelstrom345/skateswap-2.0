@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Item Details - SkateSwap</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <div class="nav-brand"><h1>SkateSwap</h1></div>
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="browse.html">Browse</a>
+        <a href="post.html">Sell</a>
+        <a href="about.html">About</a>
+        <div class="auth-buttons">
+          <a href="login.html" class="btn-primary">Login</a>
+          <a href="register.html" class="btn-secondary">Register</a>
+        </div>
+        <div class="user-menu" style="display: none;"></div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="item-detail">
+    <div class="container">
+      <div id="item-details" class="item-details">
+        <p>Loading item details...</p>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container"><p>© 2025 SkateSwap</p></div>
+  </footer>
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const itemId = params.get("id");
+
+    if (!itemId) {
+      document.getElementById("item-details").innerHTML = `<p>❌ No item ID provided.</p>`;
+      return;
+    }
+
+    // Fetch the item
+    const res = await fetch(`http://localhost:5000/api/listings/${itemId}`);
+    const item = await res.json(); // <-- API returns the item object directly
+
+    if (!item || !item.id) {
+      document.getElementById("item-details").innerHTML = `<p>❌ Item not found.</p>`;
+      return;
+    }
+
+    const container = document.getElementById("item-details");
+
+    container.innerHTML = `
+      <div class="item-card">
+        <img src="${item.image_url || 'https://via.placeholder.com/400x300?text=No+Image'}" 
+             alt="${item.title}" class="item-image">
+        <div class="item-info">
+          <h1>${item.title}</h1>
+          <p><strong>Price:</strong> $${parseFloat(item.price).toFixed(2)}</p>
+          <p><strong>Condition:</strong> ${item.item_condition || 'N/A'}</p>
+          <p><strong>Category:</strong> ${item.category || 'Unknown'}</p>
+          <p><strong>Location:</strong> ${item.location || 'Unknown'}</p>
+          <p><strong>Description:</strong> ${item.description || 'No description provided.'}</p>
+        </div>
+      </div>
+    `;
+  } catch (err) {
+    console.error("❌ Error loading item:", err);
+    document.getElementById("item-details").innerHTML = `<p>❌ Failed to load item details.</p>`;
+  }
+});
+</script>
+
+</body>
+</html>
